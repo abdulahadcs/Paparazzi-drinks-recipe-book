@@ -47,13 +47,17 @@
       letter-spacing: -0.025em;
     }
 
+    /* Elevated card transition with subtle shadow and border polish */
     .recipe-card {
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      box-shadow: 0 2px 8px -4px rgba(19, 34, 56, 0.08), 0 1px 2px -1px rgba(19, 34, 56, 0.04);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.22s ease;
     }
 
     .recipe-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 22px -10px rgba(19, 34, 56, 0.14);
+      transform: translateY(-3px);
+      box-shadow: 0 14px 26px -12px rgba(19, 34, 56, 0.16), 0 4px 10px -6px rgba(184, 125, 40, 0.12);
     }
 
     .filter-btn.active {
@@ -612,42 +616,87 @@
     }
 
     /**
-     * Returns badge styling classes based on drink category.
+     * Returns category-specific styling tokens for the top accent bar,
+     * card hover border, bullet accent, and technique badge.
      */
-    function getBadgeClasses(category) {
+    function getCategoryTheme(category) {
       if (category === 'SOBER') {
-        return 'bg-emeraldLight text-emeraldMocktail border-emeraldMocktail/25';
+        return {
+          topBar: 'bg-emeraldMocktail',
+          cardBorder: 'border-slateNavy/10 hover:border-emeraldMocktail/40',
+          badge: 'bg-emeraldLight/90 text-emeraldMocktail border-emeraldMocktail/25',
+          dot: 'bg-emeraldMocktail',
+          footerBg: 'bg-emeraldLight/35 border-emeraldMocktail/15',
+          methodLabel: 'text-emeraldMocktail',
+        };
       }
       if (category === 'PRIVATE') {
-        return 'bg-amberLight text-amberGold border-amberGold/30';
+        return {
+          topBar: 'bg-amberGold',
+          cardBorder: 'border-amberGold/20 hover:border-amberGold/55',
+          badge: 'bg-amberLight text-amberGold border-amberGold/30',
+          dot: 'bg-amberGold',
+          footerBg: 'bg-amberLight/45 border-amberGold/15',
+          methodLabel: 'text-amberGold',
+        };
       }
-      return 'bg-slateNavy/5 text-slateNavy border-slateNavy/15';
+      return {
+        topBar: 'bg-gradient-to-r from-slateNavy via-slateNavy to-amberGold',
+        cardBorder: 'border-slateNavy/12 hover:border-slateNavy/30',
+        badge: 'bg-slateNavy/[0.06] text-slateNavy border-slateNavy/15',
+        dot: 'bg-amberGold',
+        footerBg: 'bg-cream/85 border-slateNavy/10',
+        methodLabel: 'text-amberGold',
+      };
     }
 
     /**
-     * Builds compact HTML markup for a single recipe card.
+     * Formats an ingredient line by subtly emphasizing leading quantities
+     * (e.g., "50 ml", "25 ml", "1 shot", "8–10") when present.
+     */
+    function formatIngredientHTML(item) {
+      const escaped = escapeHTML(item);
+      const match = escaped.match(
+        /^(\d+(?:[.,]\d+)?(?:\s*[–-]\s*\d+(?:[.,]\d+)?)?\s*(?:ml|cl|oz|cm|shot|shots|dash|dashes|pump|pumps|slice|slices|wedge|wedges|leaves)?)\b(.*)$/i
+      );
+
+      if (!match || !match[1].trim()) {
+        return `<span>${escaped}</span>`;
+      }
+
+      const amount = match[1].trim();
+      const rest = match[2] || '';
+      return `<span class="font-semibold text-slateNavy tabular-nums">${amount}</span><span class="text-slateNavy/85">${rest}</span>`;
+    }
+
+    /**
+     * Builds compact, refined HTML markup for a single recipe card while
+     * preserving the existing card footprint and layout rhythm.
      */
     function createRecipeCard(recipe) {
-      const badgeClass = getBadgeClasses(recipe.category);
+      const theme = getCategoryTheme(recipe.category);
       const ingredientItems = recipe.ingredients
         .map(
           (item) => `
-          <li class="flex items-start gap-1.5 text-[11px] sm:text-xs text-slateNavy/90 leading-snug">
-            <span class="mt-1 w-1.5 h-1.5 rounded-full bg-amberGold shrink-0"></span>
-            <span>${escapeHTML(item)}</span>
+          <li class="flex items-start gap-2 text-[11px] sm:text-xs leading-snug py-0.5 border-b border-slateNavy/[0.04] last:border-b-0">
+            <span class="mt-1.5 w-1.5 h-1.5 rounded-full ${theme.dot} shrink-0 opacity-85"></span>
+            <div class="min-w-0">${formatIngredientHTML(item)}</div>
           </li>`
         )
         .join('');
 
       return `
-        <article class="recipe-card bg-ivory rounded-xl border border-slateNavy/10 p-3.5 sm:p-4 flex flex-col justify-between">
+        <article class="recipe-card relative overflow-hidden bg-ivory rounded-xl border ${theme.cardBorder} p-3.5 sm:p-4 flex flex-col justify-between">
+          <!-- Subtle Category Accent Stripe -->
+          <div class="absolute inset-x-0 top-0 h-1 ${theme.topBar} opacity-90" aria-hidden="true"></div>
+
           <div>
             <!-- Top Row: Drink Name & Technique Badge -->
-            <div class="flex items-start justify-between gap-2 pb-2 border-b border-slateNavy/10">
+            <div class="flex items-start justify-between gap-2 pt-0.5 pb-2 border-b border-slateNavy/10">
               <h3 class="text-sm sm:text-[15px] font-bold text-slateNavy leading-snug">
                 ${escapeHTML(recipe.name)}
               </h3>
-              <span class="inline-block text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border shrink-0 ${badgeClass}">
+              <span class="inline-block text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border shrink-0 ${theme.badge}">
                 ${escapeHTML(recipe.technique)}
               </span>
             </div>
@@ -657,15 +706,15 @@
               <h4 class="text-[10px] font-bold uppercase tracking-wider text-slateMuted mb-1">
                 Ingredients
               </h4>
-              <ul class="space-y-1">
+              <ul class="space-y-0.5">
                 ${ingredientItems}
               </ul>
             </div>
           </div>
 
           <!-- Preparation Method -->
-          <div class="mt-3 pt-2 border-t border-slateNavy/10 bg-cream/70 -mx-3.5 sm:-mx-4 -mb-3.5 sm:-mb-4 px-3.5 sm:px-4 py-2.5 rounded-b-xl">
-            <h4 class="text-[10px] font-bold uppercase tracking-wider text-amberGold mb-0.5">
+          <div class="mt-3 pt-2 border-t ${theme.footerBg} -mx-3.5 sm:-mx-4 -mb-3.5 sm:-mb-4 px-3.5 sm:px-4 py-2.5 rounded-b-xl">
+            <h4 class="text-[10px] font-bold uppercase tracking-wider ${theme.methodLabel} mb-0.5">
               Preparation Method
             </h4>
             <p class="text-[11px] sm:text-xs text-slateNavy/85 leading-snug">
