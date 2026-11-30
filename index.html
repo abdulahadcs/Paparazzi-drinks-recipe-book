@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Restaurant Drink & Cocktail Bible</title>
+  <!-- Load Tailwind CSS for responsive layout and utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter & Plus Jakarta Sans fonts for refined hospitality typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF6F0',
+            ivory: '#FFFDF9',
+            slateNavy: '#132238',
+            slateMuted: '#4A5B73',
+            amberGold: '#B87D28',
+            amberLight: '#F6EBD8',
+            emeraldMocktail: '#1B6B52',
+            emeraldLight: '#E3F3ED',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Base typography & smooth transitions */
+    body {
+      background-color: #FAF6F0;
+      color: #132238;
+      font-family: 'Inter', sans-serif;
+    }
+
+    h1, h2, h3, .font-serif {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      letter-spacing: -0.025em;
+    }
+
+    .recipe-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .recipe-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px -10px rgba(19, 34, 56, 0.14);
+    }
+
+    .filter-btn.active {
+      background-color: #132238;
+      color: #FFFDF9;
+      border-color: #132238;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amberGold/20 selection:text-slateNavy">
+
+  <!-- Top Hospitality Header -->
+  <header class="bg-slateNavy text-ivory border-b border-amberGold/30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+        <div>
+          <p class="text-xs uppercase tracking-[0.22em] text-amberGold font-semibold mb-1.5">
+            PAPARAZZI RESTAURANT
+          </p>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-ivory">
+            Drink Recipe Book
+          </h1>
+          <p class="mt-1.5 text-xs sm:text-sm text-ivory/80 max-w-2xl">
+            Standardized measurements, glassware notes, and step-by-step preparation methods across our signature, classic, and zero-proof serves.
+          </p>
+        </div>
+
+        <!-- Quick Recipe Count Pill -->
+        <div class="inline-flex items-center gap-2 self-start md:self-auto bg-ivory/10 border border-amberGold/40 rounded-full px-3.5 py-1.5 text-xs sm:text-sm text-ivory">
+          <span class="w-2 h-2 rounded-full bg-amberGold"></span>
+          <span id="visible-count" class="font-semibold">25 Recipes</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Filter & Search Toolbar -->
+  <div class="sticky top-0 z-20 bg-cream/95 backdrop-blur border-b border-slateNavy/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Category Filter Tabs -->
+        <div id="filter-tabs" class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Drink Categories">
+          <button
+            type="button"
+            data-category="ALL"
+            role="tab"
+            aria-selected="true"
+            class="filter-btn active px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-slateNavy/20 bg-ivory text-slateNavy hover:border-amberGold transition cursor-pointer"
+          >
+            All Recipes (25)
+          </button>
+          <button
+            type="button"
+            data-category="PRIVATE"
+            role="tab"
+            aria-selected="false"
+            class="filter-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-slateNavy/20 bg-ivory text-slateNavy hover:border-amberGold transition cursor-pointer"
+          >
+            Signature Cocktails
+          </button>
+          <button
+            type="button"
+            data-category="USUAL"
+            role="tab"
+            aria-selected="false"
+            class="filter-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-slateNavy/20 bg-ivory text-slateNavy hover:border-amberGold transition cursor-pointer"
+          >
+            Cocktails
+          </button>
+          <button
+            type="button"
+            data-category="SOBER"
+            role="tab"
+            aria-selected="false"
+            class="filter-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-slateNavy/20 bg-ivory text-slateNavy hover:border-amberGold transition cursor-pointer"
+          >
+            Mocktails
+          </button>
+        </div>
+
+        <!-- Live Search Input -->
+        <div class="relative w-full lg:w-80">
+          <svg
+            class="w-4 h-4 text-slateMuted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+          </svg>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Search drink or ingredient..."
+            aria-label="Search drinks or ingredients"
+            class="w-full pl-10 pr-4 py-1.5 rounded-full text-sm bg-ivory text-slateNavy placeholder-slateMuted/70 border border-slateNavy/20 focus:outline-none focus:border-amberGold focus:ring-2 focus:ring-amberGold/20 transition"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Recipe Sections Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- Section 1: The Private Collection -->
+    <section id="section-PRIVATE" data-section="PRIVATE" class="space-y-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-amberGold/30 pb-2 gap-2">
+        <div>
+          <span class="inline-block text-[11px] font-semibold uppercase tracking-widest text-amberGold">
+            Signature Cocktails
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slateNavy mt-0.5">
+            The Private Collection
+          </h2>
+        </div>
+      </div>
+      <div id="grid-PRIVATE" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-4"></div>
+    </section>
+
+    <!-- Section 2: The Usual Suspects -->
+    <section id="section-USUAL" data-section="USUAL" class="space-y-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-slateNavy/15 pb-2 gap-2">
+        <div>
+          <span class="inline-block text-[11px] font-semibold uppercase tracking-widest text-amberGold">
+            Classic Cocktails
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slateNavy mt-0.5">
+            The Usual Suspects
+          </h2>
+        </div>
+      </div>
+      <div id="grid-USUAL" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-4"></div>
+    </section>
+
+    <!-- Section 3: The Sober Edit -->
+    <section id="section-SOBER" data-section="SOBER" class="space-y-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-emeraldMocktail/30 pb-2 gap-2">
+        <div>
+          <span class="inline-block text-[11px] font-semibold uppercase tracking-widest text-emeraldMocktail">
+            Zero-Proof Mocktails
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slateNavy mt-0.5">
+            The Sober Edit
+          </h2>
+        </div>
+      </div>
+      <div id="grid-SOBER" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-4"></div>
+    </section>
+
+    <!-- Empty State when no recipes match search/filter -->
+    <div id="empty-state" class="hidden text-center py-12 px-4 bg-ivory rounded-xl border border-slateNavy/10">
+      <p class="text-lg font-bold text-slateNavy">No matching drinks found</p>
+      <p class="text-sm text-slateMuted mt-1">Try clearing your search or switching to another menu section.</p>
+      <button
+        id="reset-filters-btn"
+        type="button"
+        class="mt-4 px-5 py-2 rounded-full text-sm font-medium bg-slateNavy text-ivory hover:bg-amberGold transition cursor-pointer"
+      >
+        Reset Filters
+      </button>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slateNavy text-ivory/80 border-t border-amberGold/25 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm">
+      <p>Restaurant Drink &amp; Cocktail Bible — Standardized Bar Reference</p>
+      <p class="text-amberGold/90">All 25 House Recipes Verified</p>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * Standardized recipe dataset containing all 25 drinks from the
+     * Restaurant Drink & Cocktail Bible with corrected spelling, units,
+     * and preparation methods.
+     */
+    const RECIPES = [
+      // THE PRIVATE COLLECTION — SIGNATURE COCKTAILS (7)
+      {
+        id: 'french-manicure',
+        name: 'French Manicure',
+        category: 'PRIVATE',
+        technique: 'Shake & Double Strain',
+        ingredients: [
+          '50 ml Pink Gin',
+          '25 ml Coconut Bacardi',
+          '50 ml Lychee Juice',
+          '25 ml Cranberry Juice',
+          'Dribble of Strawberry Syrup',
+          'Splash of Fee Foam',
+        ],
+        method: 'Add ice and all ingredients to a shaker. Seal and shake hard until frosty. Double strain into the glass.',
+      },
+      {
+        id: 'emerald-affair',
+        name: 'Emerald Affair',
+        category: 'PRIVATE',
+        technique: 'Shake, Double Strain & Top',
+        ingredients: [
+          '50 ml Absolut Vodka',
+          '50 ml Kiwi Purée',
+          '25 ml Lime Juice',
+          '25 ml Sugar Syrup',
+          'Splash of Fee Foam',
+          'Top with Soda Water',
+        ],
+        method: 'Add ice and all ingredients (except soda water) to a shaker. Seal and shake hard until frosty. Double strain into a glass over a large ice cube. Top with soda water and gently mix.',
+      },
+      {
+        id: 'forbidden-eden',
+        name: 'Forbidden Eden',
+        category: 'PRIVATE',
+        technique: 'Shake, Double Strain & Top',
+        ingredients: [
+          '35 ml Tequila',
+          '25 ml Apple Liqueur',
+          '50 ml Apple & Pear Juice',
+          '10 ml Passion Fruit Purée',
+          '20 ml Vanilla Syrup',
+          '10 ml Cinnamon Syrup',
+          'Splash of Fee Foam',
+          'Top with Soda Water',
+        ],
+        method: 'Add ice and all ingredients (except soda water) to a shaker. Seal and shake hard until frosty. Double strain into the glass leaving a gap at the top. Top with soda water and gently mix.',
+      },
+      {
+        id: 'chameleon',
+        name: 'Chameleon',
+        category: 'PRIVATE',
+        technique: 'Shake & Dry-Shake Foam Layer',
+        ingredients: [
+          '50 ml Bacardi',
+          '25 ml Lime Juice',
+          '25 ml Sugar Syrup',
+          '25 ml Blue Curaçao',
+          'Pineapple Juice (to top)',
+        ],
+        method: 'Add ice and all ingredients (except pineapple juice) to a shaker. Seal and shake hard until frosty. Pour all contents of the shaker into the glass, leaving a 25 ml gap at the top. In a separate shaker, add pineapple juice and dry shake (no ice) for 5 seconds until frothy, then layer on top.',
+      },
+      {
+        id: 'scarlet-kiss',
+        name: 'Scarlet Kiss',
+        category: 'PRIVATE',
+        technique: 'Shake, Double Strain & Layer',
+        ingredients: [
+          '50 ml AU Cherry Vodka',
+          '25 ml Cherry Syrup',
+          '25 ml Lime Juice',
+          'Top with Lemonade',
+        ],
+        method: 'Add ice and all ingredients (except lemonade) to a shaker. Seal and shake hard until frosty. Double strain into the glass. Layer the lemonade on top by pouring slowly.',
+      },
+      {
+        id: 'billionaire',
+        name: 'Billionaire',
+        category: 'PRIVATE',
+        technique: 'Shake & Double Strain',
+        ingredients: [
+          '50 ml Tanqueray Gin',
+          '25 ml Martini Rosso',
+          '50 ml Pineapple Juice',
+          '25 ml Grenadine',
+          'Splash of Fee Foam',
+        ],
+        method: 'Add ice and all ingredients to a shaker. Seal and shake hard until frosty. Double strain into the glass, leaving a small gap at the top for foam.',
+      },
+      {
+        id: 'rouge-prive',
+        name: 'Rouge Privé',
+        category: 'PRIVATE',
+        technique: 'Shake, Double Strain & Top',
+        ingredients: [
+          '50 ml Absolut Vodka',
+          '25 ml Raspberry Syrup',
+          '25 ml Peach Syrup',
+          '25 ml Lime Juice',
+          '25 ml Sugar Syrup',
+          'Splash of Fee Foam',
+          'Top with Soda Water',
+        ],
+        method: 'Add ice and all ingredients (except soda water) to a shaker. Seal and shake hard until frosty. Double strain into the glass, leaving a gap at the top. Top with soda water and gently mix.',
+      },
+
+      // THE USUAL SUSPECTS — CLASSIC COCKTAILS (9)
+      {
+        id: 'pornstar-martini',
+        name: 'Pornstar Martini',
+        category: 'USUAL',
+        technique: 'Shake & Strain + Side Shot',
+        ingredients: [
+          '50 ml Vanilla Vodka',
+          '25 ml Passoa',
+          '50 ml Pineapple Juice',
+          '12.5 ml Vanilla Syrup',
+          '25 ml Prosecco (served on the side)',
+        ],
+        method: 'Add ice and all ingredients except Prosecco to a shaker. Seal and shake hard until frosty. Strain into the glass, leaving a gap at the top. Pour the Prosecco into a shot glass and serve alongside.',
+      },
+      {
+        id: 'espresso-martini',
+        name: 'Espresso Martini',
+        category: 'USUAL',
+        technique: 'Shake & Strain',
+        ingredients: [
+          '50 ml Absolut Vodka',
+          '25 ml Kahlúa',
+          '1 shot Fresh Espresso',
+        ],
+        method: 'Add ice and all ingredients to a shaker. Seal and shake hard until frosty and well-aerated. Strain into the glass.',
+      },
+      {
+        id: 'lychee-martini',
+        name: 'Lychee Martini',
+        category: 'USUAL',
+        technique: 'Shake & Double Strain',
+        ingredients: [
+          '50 ml Vodka',
+          '50 ml Lychee Juice',
+          '25 ml Sugar Syrup',
+          'Dribble of Strawberry Syrup',
+          'Splash of Fee Foam',
+        ],
+        method: 'Add ice and all ingredients to a shaker. Seal and shake hard until frosty. Double strain into the glass.',
+      },
+      {
+        id: 'mojito',
+        name: 'Mojito',
+        category: 'USUAL',
+        technique: 'Muddle & Build',
+        ingredients: [
+          '50 ml Bacardi',
+          '3 Lime wedges',
+          '8–10 Fresh mint leaves',
+          '25 ml Mojito Syrup',
+          'Top with Lemonade',
+        ],
+        method: 'Add the mint leaves, lime wedges, and syrup into the glass and muddle together gently for 5 seconds. Fill the glass with ice, add the Bacardi, and top with lemonade. Using a bar spoon, stir and agitate to distribute the mint evenly throughout the glass.',
+      },
+      {
+        id: 'strawberry-mojito',
+        name: 'Strawberry Mojito',
+        category: 'USUAL',
+        technique: 'Muddle & Build',
+        ingredients: [
+          '50 ml Bacardi',
+          '2 Lime wedges',
+          '2 Fresh strawberries (halved/sliced)',
+          '8–10 Fresh mint leaves',
+          '25 ml Strawberry Syrup',
+          'Top with Lemonade',
+        ],
+        method: 'Add the mint leaves, lime wedges, strawberries, and syrup into the glass and muddle together gently for 5 seconds. Fill the glass with ice, add the Bacardi, and top with lemonade. Using a bar spoon, stir and agitate to distribute the mint and fruit evenly.',
+      },
+      {
+        id: 'passion-fruit-mojito',
+        name: 'Passion Fruit Mojito',
+        category: 'USUAL',
+        technique: 'Muddle, Build & Float',
+        ingredients: [
+          '50 ml Bacardi',
+          '2 Lime wedges',
+          'Passion fruit seeds',
+          '8–10 Fresh mint leaves',
+          'Passion fruit purée',
+          'Top with Lemonade',
+          'Passion fruit juice (to top)',
+        ],
+        method: 'Add the mint leaves, lime wedges, passion fruit seeds, and purée into the glass and muddle together for 5 seconds. Fill the glass with ice, add the Bacardi, and top with lemonade leaving a 2 cm gap. Using a bar spoon, stir and agitate to distribute the mint. Top up with passion fruit juice.',
+      },
+      {
+        id: 'pina-colada',
+        name: 'Piña Colada',
+        category: 'USUAL',
+        technique: 'Blend',
+        ingredients: [
+          '50 ml Coconut Bacardi',
+          '50 ml Pineapple Juice',
+          '50 ml Coconut Milk',
+          '50 ml Coconut Syrup',
+          '50 ml Piña Colada Syrup',
+        ],
+        method: 'Add a full scoop of ice to the blender, add all ingredients, secure the lid, give a quick shake, and blend. Ensure all ice is fully crushed and the texture is smooth (not watery), then pour into the glass.',
+      },
+      {
+        id: 'strawberry-daiquiri',
+        name: 'Strawberry Daiquiri',
+        category: 'USUAL',
+        technique: 'Blend',
+        ingredients: [
+          '50 ml Bacardi',
+          '25 ml Lime Juice',
+          '5 pumps Strawberry Purée',
+        ],
+        method: 'Add a level scoop of ice to the blender, add all ingredients, secure the lid, give a quick shake, and blend. Ensure all ice is fully crushed and the texture is smooth (not watery), then pour into the glass.',
+      },
+      {
+        id: 'old-fashioned',
+        name: 'Old Fashioned',
+        category: 'USUAL',
+        technique: 'Short Shake & Strain',
+        ingredients: [
+          '50 ml Monkey Shoulder Whisky',
+          '25 ml Sugar Syrup',
+          '5 dashes Angostura Bitters',
+          '1 Orange slice (plus extra for rim)',
+        ],
+        method: 'Add a scoop of ice to the shaker along with all ingredients and one orange slice. Seal the shaker and shake until your hand feels cold. Rim the serving glass with an orange slice, then strain the drink straight into the glass (discarding the shaken orange slice).',
+      },
+
+      // THE SOBER EDIT — ZERO-PROOF MOCKTAILS (9)
+      {
+        id: 'moviestar-martini',
+        name: 'Moviestar Martini',
+        category: 'SOBER',
+        technique: 'Shake & Double Strain',
+        ingredients: [
+          '50 ml Pineapple Juice',
+          '25 ml Passion Fruit Juice',
+          '25 ml Cranberry Juice',
+          '25 ml Sugar Syrup',
+          '25 ml Lemonade',
+        ],
+        method: 'Add ice and all ingredients (except lemonade, or shake gently if included) to a shaker. Seal and shake hard until frosty. Double strain into the glass, leaving a gap at the top.',
+      },
+      {
+        id: 'blush-no-5',
+        name: 'Blush No. 5',
+        category: 'SOBER',
+        technique: 'Shake, Double Strain & Top',
+        ingredients: [
+          '25 ml Raspberry Syrup',
+          '25 ml Peach Syrup',
+          '25 ml Lime Juice',
+          '25 ml Sugar Syrup',
+          'Splash of Fee Foam',
+          'Top with Soda Water',
+        ],
+        method: 'Add ice and all ingredients (except soda water) to a shaker. Seal and shake hard until frosty. Double strain into the glass, leaving a gap at the top. Top with soda water and gently mix.',
+      },
+      {
+        id: 'edens-secret',
+        name: 'Eden’s Secret',
+        category: 'SOBER',
+        technique: 'Shake, Double Strain & Top',
+        ingredients: [
+          '100 ml Apple & Pear Juice',
+          '10 ml Passion Fruit Purée',
+          '20 ml Vanilla Syrup',
+          '10 ml Cinnamon Syrup',
+          'Splash of Fee Foam',
+          'Top with Soda Water',
+        ],
+        method: 'Add ice and all ingredients (except soda water) to a shaker. Seal and shake hard until frosty. Double strain into the glass, leaving a gap at the top. Top with soda water and gently mix.',
+      },
+      {
+        id: 'jade-affair',
+        name: 'Jade Affair',
+        category: 'SOBER',
+        technique: 'Shake, Double Strain & Top',
+        ingredients: [
+          '50 ml Kiwi Purée',
+          '25 ml Lime Juice',
+          '25 ml Sugar Syrup',
+          'Splash of Fee Foam',
+          'Top with Soda Water',
+        ],
+        method: 'Add ice and all ingredients (except soda water) to a shaker. Seal and shake hard until frosty. Double strain into a glass over a large ice cube. Top with soda water and gently mix.',
+      },
+      {
+        id: 'virgin-pina-colada',
+        name: 'Virgin Piña Colada',
+        category: 'SOBER',
+        technique: 'Blend',
+        ingredients: [
+          '100 ml Pineapple Juice',
+          '100 ml Coconut Milk',
+          '50 ml Coconut Syrup',
+          '50 ml Piña Colada Syrup',
+        ],
+        method: 'Add a full scoop of ice to the blender, add all ingredients, secure the lid, give a quick shake, and blend. Ensure all ice is fully crushed and the texture is smooth (not watery), then pour into the glass.',
+      },
+      {
+        id: 'strawberry-daiquiri-mocktail',
+        name: 'Strawberry Daiquiri Mocktail',
+        category: 'SOBER',
+        technique: 'Blend',
+        ingredients: [
+          '25 ml Lime Juice',
+          '5 pumps Strawberry Purée',
+        ],
+        method: 'Add a level scoop of ice to the blender, add all ingredients, secure the lid, give a quick shake, and blend. Ensure all ice is fully crushed and the texture is smooth (not watery), then pour into the glass.',
+      },
+      {
+        id: 'mojito-mocktail',
+        name: 'Mojito Mocktail',
+        category: 'SOBER',
+        technique: 'Muddle & Build',
+        ingredients: [
+          '3 Lime wedges',
+          '8–10 Fresh mint leaves',
+          '25 ml Mojito Syrup',
+          'Top with Lemonade',
+        ],
+        method: 'Add the mint leaves, lime wedges, and syrup into the glass and muddle together gently for 5 seconds. Fill the glass with ice and top with lemonade. Using a bar spoon, stir and agitate to distribute the mint evenly throughout the glass.',
+      },
+      {
+        id: 'strawberry-mojito-mocktail',
+        name: 'Strawberry Mojito Mocktail',
+        category: 'SOBER',
+        technique: 'Muddle & Build',
+        ingredients: [
+          '2 Lime wedges',
+          '2 Fresh strawberries (halved/sliced)',
+          '8–10 Fresh mint leaves',
+          '25 ml Strawberry Syrup',
+          'Top with Lemonade',
+        ],
+        method: 'Add the mint leaves, lime wedges, strawberries, and syrup into the glass and muddle together gently for 5 seconds. Fill the glass with ice and top with lemonade. Using a bar spoon, stir and agitate to distribute the mint and fruit evenly.',
+      },
+      {
+        id: 'passion-fruit-mojito-mocktail',
+        name: 'Passion Fruit Mojito Mocktail',
+        category: 'SOBER',
+        technique: 'Muddle, Build & Float',
+        ingredients: [
+          '2 Lime wedges',
+          'Passion fruit seeds',
+          '8–10 Fresh mint leaves',
+          'Passion fruit purée',
+          'Top with Lemonade',
+          'Passion fruit juice (to top)',
+        ],
+        method: 'Add the mint leaves, lime wedges, passion fruit seeds, and purée into the glass and muddle together for 5 seconds. Fill the glass with ice and top with lemonade leaving a 2 cm gap. Using a bar spoon, stir and agitate to distribute the mint. Top up with passion fruit juice.',
+      },
+    ];
+
+    // Application state
+    let activeCategory = 'ALL';
+    let searchQuery = '';
+
+    /**
+     * Escapes HTML special characters to prevent markup injection.
+     */
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * Returns badge styling classes based on drink category.
+     */
+    function getBadgeClasses(category) {
+      if (category === 'SOBER') {
+        return 'bg-emeraldLight text-emeraldMocktail border-emeraldMocktail/25';
+      }
+      if (category === 'PRIVATE') {
+        return 'bg-amberLight text-amberGold border-amberGold/30';
+      }
+      return 'bg-slateNavy/5 text-slateNavy border-slateNavy/15';
+    }
+
+    /**
+     * Builds compact HTML markup for a single recipe card.
+     */
+    function createRecipeCard(recipe) {
+      const badgeClass = getBadgeClasses(recipe.category);
+      const ingredientItems = recipe.ingredients
+        .map(
+          (item) => `
+          <li class="flex items-start gap-1.5 text-[11px] sm:text-xs text-slateNavy/90 leading-snug">
+            <span class="mt-1 w-1.5 h-1.5 rounded-full bg-amberGold shrink-0"></span>
+            <span>${escapeHTML(item)}</span>
+          </li>`
+        )
+        .join('');
+
+      return `
+        <article class="recipe-card bg-ivory rounded-xl border border-slateNavy/10 p-3.5 sm:p-4 flex flex-col justify-between">
+          <div>
+            <!-- Top Row: Drink Name & Technique Badge -->
+            <div class="flex items-start justify-between gap-2 pb-2 border-b border-slateNavy/10">
+              <h3 class="text-sm sm:text-[15px] font-bold text-slateNavy leading-snug">
+                ${escapeHTML(recipe.name)}
+              </h3>
+              <span class="inline-block text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border shrink-0 ${badgeClass}">
+                ${escapeHTML(recipe.technique)}
+              </span>
+            </div>
+
+            <!-- Ingredients List -->
+            <div class="mt-2.5">
+              <h4 class="text-[10px] font-bold uppercase tracking-wider text-slateMuted mb-1">
+                Ingredients
+              </h4>
+              <ul class="space-y-1">
+                ${ingredientItems}
+              </ul>
+            </div>
+          </div>
+
+          <!-- Preparation Method -->
+          <div class="mt-3 pt-2 border-t border-slateNavy/10 bg-cream/70 -mx-3.5 sm:-mx-4 -mb-3.5 sm:-mb-4 px-3.5 sm:px-4 py-2.5 rounded-b-xl">
+            <h4 class="text-[10px] font-bold uppercase tracking-wider text-amberGold mb-0.5">
+              Preparation Method
+            </h4>
+            <p class="text-[11px] sm:text-xs text-slateNavy/85 leading-snug">
+              ${escapeHTML(recipe.method)}
+            </p>
+          </div>
+        </article>
+      `;
+    }
+
+    /**
+     * Filters recipes by active category and search term, then renders
+     * sections and updates recipe counts.
+     */
+    function renderRecipes() {
+      try {
+        const normalizedQuery = searchQuery.trim().toLowerCase();
+
+        const filtered = RECIPES.filter((recipe) => {
+          const matchesCategory = activeCategory === 'ALL' || recipe.category === activeCategory;
+          if (!matchesCategory) return false;
+
+          if (!normalizedQuery) return true;
+
+          const inName = recipe.name.toLowerCase().includes(normalizedQuery);
+          const inTechnique = recipe.technique.toLowerCase().includes(normalizedQuery);
+          const inMethod = recipe.method.toLowerCase().includes(normalizedQuery);
+          const inIngredients = recipe.ingredients.some((ing) =>
+            ing.toLowerCase().includes(normalizedQuery)
+          );
+
+          return inName || inTechnique || inMethod || inIngredients;
+        });
+
+        const sections = ['PRIVATE', 'USUAL', 'SOBER'];
+        sections.forEach((secKey) => {
+          const sectionEl = document.getElementById(`section-${secKey}`);
+          const gridEl = document.getElementById(`grid-${secKey}`);
+          const secRecipes = filtered.filter((r) => r.category === secKey);
+
+          if (secRecipes.length > 0) {
+            sectionEl.classList.remove('hidden');
+            gridEl.innerHTML = secRecipes.map(createRecipeCard).join('');
+          } else {
+            sectionEl.classList.add('hidden');
+            gridEl.innerHTML = '';
+          }
+        });
+
+        const countEl = document.getElementById('visible-count');
+        countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'Recipe' : 'Recipes'}`;
+
+        const emptyStateEl = document.getElementById('empty-state');
+        if (filtered.length === 0) {
+          emptyStateEl.classList.remove('hidden');
+        } else {
+          emptyStateEl.classList.add('hidden');
+        }
+      } catch (err) {
+        console.error('Error rendering drink recipes:', err);
+      }
+    }
+
+    /**
+     * Initializes event listeners for filter tabs, search bar, and reset button.
+     */
+    function initApp() {
+      const tabButtons = document.querySelectorAll('#filter-tabs .filter-btn');
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.getAttribute('data-category');
+          tabButtons.forEach((b) => {
+            const isSelected = b === btn;
+            b.classList.toggle('active', isSelected);
+            b.setAttribute('aria-selected', String(isSelected));
+          });
+          renderRecipes();
+        });
+      });
+
+      const searchInput = document.getElementById('search-input');
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderRecipes();
+      });
+
+      const resetBtn = document.getElementById('reset-filters-btn');
+      resetBtn.addEventListener('click', () => {
+        activeCategory = 'ALL';
+        searchQuery = '';
+        searchInput.value = '';
+        tabButtons.forEach((b) => {
+          const isAll = b.getAttribute('data-category') === 'ALL';
+          b.classList.toggle('active', isAll);
+          b.setAttribute('aria-selected', String(isAll));
+        });
+        renderRecipes();
+      });
+
+      renderRecipes();
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
