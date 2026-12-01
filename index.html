@@ -65,6 +65,22 @@
       color: #FFFDF9;
       border-color: #132238;
     }
+
+    /* Smooth modal entrance animation */
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-panel {
+      animation: modalFadeIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-amberGold/20 selection:text-slateNavy">
@@ -85,10 +101,33 @@
           </p>
         </div>
 
-        <!-- Quick Recipe Count Pill -->
-        <div class="inline-flex items-center gap-2 self-start md:self-auto bg-ivory/10 border border-amberGold/40 rounded-full px-3.5 py-1.5 text-xs sm:text-sm text-ivory">
-          <span class="w-2 h-2 rounded-full bg-amberGold"></span>
-          <span id="visible-count" class="font-semibold">25 Recipes</span>
+        <!-- Quick Recipe Count Pill & Info Trigger -->
+        <div class="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
+          <div class="inline-flex items-center gap-2 bg-ivory/10 border border-amberGold/40 rounded-full px-3.5 py-1.5 text-xs sm:text-sm text-ivory">
+            <span class="w-2 h-2 rounded-full bg-amberGold"></span>
+            <span id="visible-count" class="font-semibold">25 Recipes</span>
+          </div>
+
+          <button
+            id="open-info-btn"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="info-modal"
+            class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-semibold bg-amberGold text-slateNavy hover:bg-amberLight hover:text-slateNavy border border-amberGold/60 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amberGold/50"
+          >
+            <svg
+              class="w-4 h-4 shrink-0"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2.2"
+              aria-hidden="true"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Info</span>
+          </button>
         </div>
       </div>
     </div>
@@ -225,11 +264,159 @@
 
   </main>
 
+  <!-- Page Info & PDF Print Modal -->
+  <div
+    id="info-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="info-modal-title"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-slateNavy/70 backdrop-blur-sm"
+  >
+    <div class="modal-panel relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-ivory text-slateNavy border border-amberGold/40 shadow-2xl">
+      <!-- Top Gold Accent -->
+      <div class="h-1.5 w-full bg-gradient-to-r from-slateNavy via-amberGold to-emeraldMocktail" aria-hidden="true"></div>
+
+      <!-- Modal Header -->
+      <div class="flex items-start justify-between gap-4 px-5 sm:px-7 pt-5 pb-4 border-b border-slateNavy/10">
+        <div>
+          <span class="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-amberGold">
+            Reference Guide &amp; Documentation
+          </span>
+          <h2 id="info-modal-title" class="text-xl sm:text-2xl font-extrabold text-slateNavy mt-1">
+            About This Drink Recipe Book
+          </h2>
+        </div>
+        <button
+          id="close-info-btn"
+          type="button"
+          aria-label="Close information modal"
+          class="p-2 rounded-full text-slateMuted hover:text-slateNavy hover:bg-cream border border-slateNavy/10 transition cursor-pointer shrink-0"
+        >
+          <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="px-5 sm:px-7 py-5 space-y-5 text-xs sm:text-sm leading-relaxed">
+        <p class="text-slateNavy/85">
+          The <strong class="font-semibold text-slateNavy">Paparazzi Restaurant Drink Recipe Book</strong> provides a fast, reliable bar reference during service. Every recipe uses standardized metric measurements (<span class="font-semibold">ml</span>), clear preparation techniques, and structured ingredient callouts across three menu collections:
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="rounded-xl bg-cream border border-amberGold/25 p-3">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-amberGold">7 Recipes</p>
+            <p class="font-bold text-slateNavy mt-0.5">The Private Collection</p>
+            <p class="text-xs text-slateMuted mt-1">Signature house cocktails crafted with bespoke syrups, purées, and foam accents.</p>
+          </div>
+          <div class="rounded-xl bg-cream border border-slateNavy/15 p-3">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slateNavy">9 Recipes</p>
+            <p class="font-bold text-slateNavy mt-0.5">The Usual Suspects</p>
+            <p class="text-xs text-slateMuted mt-1">Timeless classic cocktails, martinis, mojitos, blended serves, and stirred/shaken staples.</p>
+          </div>
+          <div class="rounded-xl bg-cream border border-emeraldMocktail/25 p-3">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-emeraldMocktail">9 Recipes</p>
+            <p class="font-bold text-slateNavy mt-0.5">The Sober Edit</p>
+            <p class="text-xs text-slateMuted mt-1">Zero-proof mocktails designed with full flavor balance and layered presentation.</p>
+          </div>
+        </div>
+
+        <!-- Service Tips -->
+        <div class="rounded-xl bg-cream/80 border border-slateNavy/10 p-3.5 sm:p-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slateNavy mb-1.5">
+            Service &amp; Navigation Tips
+          </h3>
+          <ul class="list-disc list-inside space-y-1 text-xs sm:text-[13px] text-slateNavy/80">
+            <li>Use the category tabs above to isolate Signature Cocktails, Cocktails, or Mocktails.</li>
+            <li>Type any drink name, spirit, syrup, or technique (such as <em>muddle</em> or <em>double strain</em>) into the search bar for instant filtering.</li>
+          </ul>
+        </div>
+
+        <!-- Printable PDF Recipe File Section (drinks.pdf) -->
+        <div class="rounded-xl bg-amberLight/50 border border-amberGold/35 p-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-slateNavy flex items-center gap-2">
+                <span>Printable Recipe File (<code class="px-1.5 py-0.5 rounded bg-ivory border border-amberGold/30 text-xs font-mono text-slateNavy">drinks.pdf</code>)</span>
+              </h3>
+              <p class="text-xs text-slateMuted mt-1">
+                Opens <code class="font-mono text-slateNavy">drinks.pdf</code> in a new tab so you can print or save a physical bar copy once uploaded to your hosting directory.
+              </p>
+            </div>
+            <a
+              id="print-drinks-pdf-btn"
+              href="drinks.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slateNavy text-ivory hover:bg-amberGold hover:text-slateNavy border border-slateNavy/20 shadow-sm transition shrink-0 cursor-pointer"
+            >
+              <svg class="w-4 h-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              <span>Print drinks.pdf</span>
+            </a>
+          </div>
+          <p id="pdf-status-note" class="hidden mt-2.5 text-xs rounded-lg bg-ivory/90 border border-amberGold/40 px-3 py-2 text-slateNavy">
+            Attempted to open <code class="font-mono font-semibold">drinks.pdf</code>. If it has not been uploaded yet, place <code class="font-mono font-semibold">drinks.pdf</code> in the same hosting folder as this page to enable printing.
+          </p>
+        </div>
+
+        <!-- Developer Information Block -->
+        <div class="rounded-xl bg-slateNavy text-ivory p-4 border border-amberGold/30">
+          <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-amberGold mb-1.5">
+            Developer &amp; System Architecture
+          </p>
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <p class="text-sm sm:text-base font-bold tracking-wide text-ivory">ABDUL AHAD</p>
+              <p class="text-xs text-ivory/80">System Designer</p>
+            </div>
+            <a
+              href="mailto:abdulahadgenz@gmail.com"
+              class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-amberGold hover:text-amberLight underline underline-offset-4 transition"
+            >
+              <svg class="w-4 h-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              <span>abdulahadgenz@gmail.com</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="flex items-center justify-end px-5 sm:px-7 py-3.5 bg-cream border-t border-slateNavy/10 rounded-b-2xl">
+        <button
+          id="done-info-btn"
+          type="button"
+          class="px-5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-slateNavy text-ivory hover:bg-amberGold hover:text-slateNavy transition cursor-pointer"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Footer -->
-  <footer class="bg-slateNavy text-ivory/80 border-t border-amberGold/25 mt-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm">
-      <p>Restaurant Drink &amp; Cocktail Bible — Standardized Bar Reference</p>
-      <p class="text-amberGold/90">All 25 House Recipes Verified</p>
+  <footer class="bg-slateNavy text-ivory/85 border-t border-amberGold/25 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs sm:text-sm">
+      <div class="space-y-1">
+        <p class="font-semibold text-ivory">Restaurant Drink &amp; Cocktail Bible — Standardized Bar Reference</p>
+        <p class="text-xs text-amberGold/90">All 25 House Recipes Verified • Paparazzi Restaurant</p>
+      </div>
+
+      <!-- Developer Credit -->
+      <div class="md:text-right border-t md:border-t-0 border-ivory/10 pt-3 md:pt-0 w-full md:w-auto">
+        <p class="text-[11px] uppercase tracking-[0.16em] text-amberGold font-semibold">Developed By</p>
+        <p class="font-bold text-ivory tracking-wide">ABDUL AHAD <span class="font-normal text-ivory/75">— System Designer</span></p>
+        <a
+          href="mailto:abdulahadgenz@gmail.com"
+          class="inline-block text-xs text-ivory/85 hover:text-amberGold underline underline-offset-2 transition mt-0.5"
+        >
+          abdulahadgenz@gmail.com
+        </a>
+      </div>
     </div>
   </footer>
 
@@ -779,7 +966,110 @@
     }
 
     /**
-     * Initializes event listeners for filter tabs, search bar, and reset button.
+     * Initializes modal accessibility, smooth open/close transitions,
+     * and the drinks.pdf print/open action.
+     */
+    function initInfoModal() {
+      const modal = document.getElementById('info-modal');
+      const openBtn = document.getElementById('info-open-btn');
+      const footerLink = document.getElementById('footer-info-link');
+      const closeBtn = document.getElementById('info-close-btn');
+      const printPdfBtn = document.getElementById('print-pdf-btn');
+      const printWebpageBtn = document.getElementById('print-webpage-btn');
+      const pdfStatusMsg = document.getElementById('pdf-status-msg');
+      let lastFocusedElement = null;
+
+      function openModal() {
+        lastFocusedElement = document.activeElement;
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        openBtn.setAttribute('aria-expanded', 'true');
+        document.body.style.overflow = 'hidden';
+        setTimeout(() => {
+          closeBtn.focus();
+        }, 50);
+      }
+
+      function closeModal() {
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        openBtn.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+        if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+          lastFocusedElement.focus();
+        }
+      }
+
+      openBtn.addEventListener('click', openModal);
+      if (footerLink) {
+        footerLink.addEventListener('click', openModal);
+      }
+      closeBtn.addEventListener('click', closeModal);
+
+      // Close when clicking outside the modal panel
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          closeModal();
+        }
+      });
+
+      // Close on Escape key press
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+          closeModal();
+        }
+      });
+
+      // Open drinks.pdf in a new tab and trigger print when ready
+      printPdfBtn.addEventListener('click', () => {
+        try {
+          const pdfWindow = window.open('drinks.pdf', '_blank', 'noopener');
+          if (pdfWindow) {
+            pdfWindow.addEventListener('load', () => {
+              try {
+                pdfWindow.focus();
+                pdfWindow.print();
+              } catch (printErr) {
+                // Browser PDF viewer handles print directly
+              }
+            });
+            pdfStatusMsg.innerHTML =
+              '<span class="text-emeraldMocktail font-medium">Opening <strong>drinks.pdf</strong> in a new tab for printing...</span>' +
+              '<button id="print-webpage-btn-inline" type="button" class="text-amberGold hover:text-slateNavy font-semibold underline underline-offset-2 transition cursor-pointer">Print Web View</button>';
+            const inlineBtn = document.getElementById('print-webpage-btn-inline');
+            if (inlineBtn) {
+              inlineBtn.addEventListener('click', () => {
+                closeModal();
+                setTimeout(() => window.print(), 250);
+              });
+            }
+          } else {
+            // Fallback anchor click if popup was blocked
+            const tempLink = document.createElement('a');
+            tempLink.href = 'drinks.pdf';
+            tempLink.target = '_blank';
+            tempLink.rel = 'noopener noreferrer';
+            document.body.appendChild(tempLink);
+            tempLink.click();
+            document.body.removeChild(tempLink);
+          }
+        } catch (err) {
+          console.error('Error opening drinks.pdf:', err);
+        }
+      });
+
+      // Fallback button to print the live web view directly
+      printWebpageBtn.addEventListener('click', () => {
+        closeModal();
+        setTimeout(() => {
+          window.print();
+        }, 250);
+      });
+    }
+
+    /**
+     * Initializes event listeners for filter tabs, search bar, reset button,
+     * info modal, and drinks.pdf print action.
      */
     function initApp() {
       const tabButtons = document.querySelectorAll('#filter-tabs .filter-btn');
@@ -812,6 +1102,55 @@
           b.setAttribute('aria-selected', String(isAll));
         });
         renderRecipes();
+      });
+
+      // Info modal controls
+      const infoModal = document.getElementById('info-modal');
+      const openInfoBtn = document.getElementById('open-info-btn');
+      const closeInfoBtn = document.getElementById('close-info-btn');
+      const doneInfoBtn = document.getElementById('done-info-btn');
+      const pdfLinkBtn = document.getElementById('print-drinks-pdf-btn');
+      const pdfStatusNote = document.getElementById('pdf-status-note');
+
+      function openInfoModal() {
+        if (!infoModal) return;
+        infoModal.classList.remove('hidden');
+        infoModal.classList.add('flex');
+        document.body.classList.add('overflow-hidden');
+        closeInfoBtn?.focus();
+      }
+
+      function closeInfoModal() {
+        if (!infoModal) return;
+        infoModal.classList.add('hidden');
+        infoModal.classList.remove('flex');
+        document.body.classList.remove('overflow-hidden');
+        openInfoBtn?.focus();
+      }
+
+      openInfoBtn?.addEventListener('click', openInfoModal);
+      closeInfoBtn?.addEventListener('click', closeInfoModal);
+      doneInfoBtn?.addEventListener('click', closeInfoModal);
+
+      // Close modal when clicking outside the dialog panel
+      infoModal?.addEventListener('click', (event) => {
+        if (event.target === infoModal) {
+          closeInfoModal();
+        }
+      });
+
+      // Close modal on Escape key press
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && infoModal && !infoModal.classList.contains('hidden')) {
+          closeInfoModal();
+        }
+      });
+
+      // Show helpful note when user clicks Print drinks.pdf before hosting upload
+      pdfLinkBtn?.addEventListener('click', () => {
+        if (pdfStatusNote) {
+          pdfStatusNote.classList.remove('hidden');
+        }
       });
 
       renderRecipes();
